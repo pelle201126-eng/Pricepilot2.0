@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="PricePilot – Jämför priser från flera butiker. Hitta alltid bästa priset.">
+  <title>PricePilot – Hitta bästa priset</title>
+  <style>
+    /* ---- CSS-variabler ---- */
+    :root {
+      --primary: #0d47a1;
+      --primary-light: #1565c0;
+      --accent: #4ecca3;
+      --accent-dark: #2db88a;
+      --bg: #f5f7fa;
+      --white: #ffffff;
+      --text: #1a2744;
+      --text-sec: #4b5563;
+      --text-muted: #9ca3af;
+      --border: #e5e7eb;
+      --shadow: rgba(13,71,161,0.08);
+      --success: #16a34a;
+      --error: #dc2626;
+      --warning: #d97706;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-pill: 999px;
+      --header-h: 68px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: system-ui,-apple-system,'Segoe UI',sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; }
+    input, select { font-family: inherit; }
+    .hidden { display: none !important; }
+
+    /* Layout */
+    .container { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+    .section { padding: 56px 0; }
+    .section-sm { padding: 36px 0; }
+    .section-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 24px; gap: 16px; }
+    .section-title { font-size: 1.55rem; font-weight: 700; margin-bottom: 4px; }
+    .section-sub { color: var(--text-sec); font-size: 0.95rem; }
+
+    /* Knappar */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 20px; border-radius: var(--radius-sm); font-size: 0.88rem; font-weight: 600; transition: all .18s ease; cursor: pointer; border: 2px solid transparent; white-space: nowrap; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-light); transform: translateY(-1px); box-shadow: 0 4px 16px var(--shadow); }
+    .btn-outline { background: transparent; color: var(--primary); border-color: var(--primary); }
+    .btn-outline:hover { background: var(--primary); color: #fff; }
+    .btn-outline.active { background: var(--accent); border-color: var(--accent); color: var(--text); }
+    .btn-secondary { background: #fff; color: var(--primary); border-color: var(--border); }
+    .btn-secondary:hover { border-color: var(--primary); }
+    .btn-accent { background: var(--accent); color: var(--text); border-color: var(--accent); font-weight: 700; }
+    .btn-accent:hover { background: var(--accent-dark); }
+    .btn-sm { padding: 6px 14px; font-size: 0.8rem; }
+    .btn-fav { background: #fff; border: 1.5px solid var(--border); color: var(--text); }
+    .btn-fav:hover { border-color: #fca5a5; background: #fff1f2; }
+    .btn-fav.active { border-color: #f87171; background: #fff1f2; color: var(--error); }
+    .btn:disabled { opacity: .5; cursor: not-allowed; transform: none !important; }
+
+    /* Header */
+    .site-header { position: sticky; top: 0; z-index: 100; background: #fff; border-bottom: 1px solid var(--border); box-shadow: 0 1px 4px var(--shadow); height: var(--header-h); }
+    .header-inner { display: flex; align-items: center; gap: 16px; height: 100%; }
+    .logo { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .logo-text { font-size: 1.3rem; font-weight: 800; color: var(--primary); letter-spacing: -.5px; }
+    .logo-text span { color: var(--accent); }
+    .header-search { flex: 1; max-width: 500px; position: relative; }
+    .header-search input { width: 100%; padding: 9px 40px 9px 16px; border: 1.5px solid var(--border); border-radius: var(--radius-pill); font-size: 0.88rem; background: var(--bg); color: var(--text); transition: border-color .18s, box-shadow .18s; }
+    .header-search input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(78,204,163,.15); background: #fff; }
+    .header-search .s-icon { position: absolute; right: 13px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
+    .header-nav { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .nav-link { padding: 7px 11px; border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 500; color: var(--text-sec); transition: color .18s, background .18s; cursor: pointer; }
+    .nav-link:hover { color: var(--primary); background: #f0f4ff; }
+    .fav-nav { position: relative; padding: 7px 13px; border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 500; color: var(--text-sec); display: flex; align-items: center; gap: 5px; cursor: pointer; transition: color .18s, background .18s; }
+    .fav-nav:hover { color: var(--primary); background: #f0f4ff; }
+    .fav-count { position: absolute; top: 2px; right: 4px; background: var(--error); color: #fff; font-size: .62rem; font-weight: 700; min-width: 15px; height: 15px; border-radius: 999px; display: flex; align-items: center; justify-content: center; padding: 0 3px; }
+    .mob-btn { display: none; flex-direction: column; gap: 5px; padding: 8px; border-radius: var(--radius-sm); margin-left: auto; }
+    .mob-btn span { display: block; width: 22px; height: 2px; background: var(--text); border-radius: 2px; transition: all .18s; }
+    .mob-menu { display: none; position: absolute; top: var(--header-h); left: 0; right: 0; background: #fff; border-bottom: 1px solid var(--border); padding: 14px 20px; flex-direction: column; gap: 6px; z-index: 99; box-shadow: 0 4px 16px var(--shadow); }
+    .mob-menu.open { display: flex; }
+    .mob-menu .nav-link { font-size: .95rem; padding: 10px 12px; }
+
+    /* Hero */
+    .hero { background: linear-gradient(135deg, #0d47a1 0%, #1565c0 55%, #1976d2 100%); padding: 72px 0 90px; }
+    .hero-inner { text-align: center; max-width: 680px; margin: 0 auto; }
+    .hero-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2); color: rgba(255,255,255,.9); padding: 5px 14px; border-radius: var(--radius-pill); font-size: .8rem; font-weight: 500; margin-bottom: 18px; }
+    .hero h1 { color: #fff; font-size: clamp(1.9rem,5vw,3rem); font-weight: 800; margin-bottom: 14px; line-height: 1.2; }
+    .hero h1 .acc { color: var(--accent); }
+    .hero-sub { color: rgba(255,255,255,.8); font-size: 1.05rem; margin-bottom: 32px; }
+    .hero-box { display: flex; background: #fff; border-radius: var(--radius-pill); overflow: hidden; box-shadow: 0 8px 40px rgba(0,0,0,.25); max-width: 560px; margin: 0 auto; }
+    .hero-box input { flex: 1; padding: 15px 18px; border: none; font-size: .97rem; color: var(--text); background: transparent; }
+    .hero-box input:focus { outline: none; }
+    .hero-box input::placeholder { color: var(--text-muted); }
+    .hero-box button { background: var(--accent); color: var(--text); padding: 15px 26px; font-weight: 700; font-size: .9rem; transition: background .18s; flex-shrink: 0; }
+    .hero-box button:hover { background: var(--accent-dark); }
+    .hero-stats { display: flex; justify-content: center; gap: 28px; margin-top: 36px; flex-wrap: wrap; }
+    .hero-stat { color: rgba(255,255,255,.75); font-size: .85rem; display: flex; align-items: center; gap: 5px; }
+    .hero-stat strong { color: #fff; }
+
+    /* Kategorier */
+    .cat-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(110px,1fr)); gap: 10px; }
+    .cat-card { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 18px 10px; background: #fff; border: 1.5px solid var(--border); border-radius: var(--radius); cursor: pointer; transition: all .18s; text-align: center; }
+    .cat-card:hover { border-color: var(--accent); box-shadow: 0 4px 16px var(--shadow); transform: translateY(-2px); }
+    .cat-card.active { border-color: var(--primary); background: #f0f4ff; }
+    .cat-icon { font-size: 1.7rem; }
+    .cat-name { font-weight: 600; font-size: .82rem; color: var(--text); }
+    .cat-count { font-size: .72rem; color: var(--text-muted); }
+
+    /* Produktkort */
+    .products-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(230px,1fr)); gap: 18px; }
+    .product-card { background: #fff; border-radius: var(--radius); border: 1.5px solid var(--border); overflow: hidden; transition: all .18s; cursor: pointer; display: flex; flex-direction: column; }
+    .product-card:hover { box-shadow: 0 8px 24px rgba(13,71,161,.12); border-color: #c7d2fe; transform: translateY(-3px); }
+    .card-img-wrap { position: relative; aspect-ratio: 4/3; overflow: hidden; background: #f8f9fa; }
+    .card-img { width: 100%; height: 100%; object-fit: contain; padding: 10px; transition: transform .3s; }
+    .product-card:hover .card-img { transform: scale(1.04); }
+    .disc-badge { position: absolute; top: 9px; left: 9px; background: var(--error); color: #fff; font-size: .72rem; font-weight: 700; padding: 2px 7px; border-radius: var(--radius-pill); }
+    .fav-btn { position: absolute; top: 9px; right: 9px; background: rgba(255,255,255,.9); border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; font-size: .95rem; transition: all .18s; box-shadow: 0 1px 4px var(--shadow); }
+    .fav-btn:hover { transform: scale(1.12); background: #fff; }
+    .card-body { padding: 12px 15px 15px; display: flex; flex-direction: column; flex: 1; }
+    .card-cat { font-size: .68rem; font-weight: 600; color: var(--primary); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 3px; }
+    .card-name { font-size: .92rem; font-weight: 600; line-height: 1.35; margin-bottom: 7px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .card-rating { display: flex; align-items: center; gap: 4px; margin-bottom: 9px; font-size: .78rem; }
+    .card-stars { color: #f59e0b; letter-spacing: 1px; }
+    .card-rnum { font-weight: 600; }
+    .card-rcnt { color: var(--text-muted); }
+    .card-price-row { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 11px; }
+    .card-price-lbl { font-size: .72rem; color: var(--text-muted); display: block; }
+    .card-price { font-size: 1.2rem; font-weight: 800; color: var(--primary); line-height: 1; }
+    .card-orig { font-size: .78rem; color: var(--text-muted); text-decoration: line-through; display: block; margin-bottom: 2px; }
+    .card-stores-lbl { font-size: .72rem; color: var(--text-muted); background: var(--bg); padding: 2px 7px; border-radius: var(--radius-pill); font-weight: 500; }
+    .card-actions { display: flex; gap: 7px; margin-top: auto; }
+    .card-actions .btn { flex: 1; }
+
+    /* Filter-rad */
+    .filter-bar { display: flex; align-items: center; gap: 10px; padding: 12px 0; margin-bottom: 18px; flex-wrap: wrap; }
+    .filter-lbl { font-weight: 600; font-size: .85rem; color: var(--text-sec); }
+    .sort-sel { padding: 7px 12px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-size: .85rem; background: #fff; color: var(--text); cursor: pointer; }
+    .sort-sel:focus { outline: none; border-color: var(--accent); }
+    .res-count { margin-left: auto; font-size: .85rem; color: var(--text-sec); }
+    .clear-btn { font-size: .82rem; color: var(--primary); font-weight: 500; padding: 5px 10px; border-radius: var(--radius-sm); transition: background .18s; }
+    .clear-btn:hover { background: #f0f4ff; }
+
+    /* Inga resultat */
+    .no-res { text-align: center; padding: 56px 20px; grid-column: 1/-1; }
+    .no-res-icon { font-size: 2.8rem; margin-bottom: 14px; }
+    .no-res h3 { margin-bottom: 7px; }
+    .no-res p { color: var(--text-sec); margin-bottom: 18px; }
+
+    /* Erbjudanden */
+    .deals-badge { display: inline-flex; align-items: center; gap: 5px; background: #fef3c7; color: #92400e; padding: 3px 10px; border-radius: var(--radius-pill); font-size: .75rem; font-weight: 600; border: 1px solid #fde68a; margin-bottom: 6px; }
+
+    /* Modal */
+    .modal { position: fixed; inset: 0; z-index: 200; display: flex; align-items: flex-start; justify-content: center; padding: 20px; overflow-y: auto; }
+    .modal.hidden { display: none !important; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.52); backdrop-filter: blur(4px); }
+    .modal-content { position: relative; background: #fff; border-radius: 16px; box-shadow: 0 20px 60px rgba(0,0,0,.3); width: 100%; max-width: 900px; margin: auto; z-index: 1; overflow: hidden; }
+    .modal-close { position: absolute; top: 14px; right: 14px; width: 34px; height: 34px; border-radius: 50%; background: var(--bg); font-size: 1.2rem; display: flex; align-items: center; justify-content: center; color: var(--text-sec); z-index: 2; transition: all .18s; line-height: 1; }
+    .modal-close:hover { background: #fee2e2; color: var(--error); }
+    body.modal-open { overflow: hidden; }
+    .modal-body { display: grid; grid-template-columns: 300px 1fr; }
+    .modal-left { background: #f8fafc; padding: 28px 22px; border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: 18px; }
+    .modal-img-wrap { position: relative; border-radius: var(--radius); overflow: hidden; background: #fff; border: 1px solid var(--border); }
+    .modal-img { width: 100%; aspect-ratio: 4/3; object-fit: contain; padding: 14px; }
+    .modal-actions { display: flex; flex-direction: column; gap: 9px; }
+    .modal-actions .btn { width: 100%; justify-content: center; }
+    .modal-right { padding: 28px; overflow-y: auto; max-height: 85vh; }
+    .modal-cat-tag { font-size: .72rem; font-weight: 600; color: var(--primary); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 5px; }
+    .modal-name { font-size: 1.45rem; font-weight: 700; margin-bottom: 9px; line-height: 1.3; }
+    .modal-rating { display: flex; align-items: center; gap: 7px; margin-bottom: 18px; }
+    .stars { display: flex; gap: 2px; color: #f59e0b; }
+    .star-e { color: #d1d5db; }
+    .rnum { font-weight: 700; }
+    .rcnt { color: var(--text-muted); font-size: .85rem; }
+    .price-hero { display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap; padding: 14px 18px; background: linear-gradient(135deg,#f0f4ff,#e8f5f0); border-radius: var(--radius); margin-bottom: 14px; border: 1px solid #c7d2fe; }
+    .price-lbl { font-size: .82rem; color: var(--text-sec); }
+    .price-val { font-size: 1.9rem; font-weight: 800; color: var(--primary); line-height: 1; }
+    .savings { display: block; width: 100%; font-size: .8rem; color: var(--success); font-weight: 500; margin-top: 3px; }
+    .modal-desc { color: var(--text-sec); font-size: .88rem; line-height: 1.65; margin-bottom: 18px; }
+    .tabs { display: flex; gap: 3px; border-bottom: 2px solid var(--border); margin-bottom: 18px; }
+    .tab-btn { padding: 9px 14px; font-size: .85rem; font-weight: 600; color: var(--text-sec); border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all .18s; border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
+    .tab-btn:hover { color: var(--primary); background: #f0f4ff; }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); background: #f0f4ff; }
+    .tab-pane { animation: fadeIn .2s ease; }
+    .tab-pane.hidden { display: none !important; }
+
+    /* Butiker */
+    .stores-list { display: flex; flex-direction: column; gap: 9px; }
+    .store-row { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: var(--radius); transition: all .18s; }
+    .store-row:hover { border-color: #c7d2fe; }
+    .store-best { border-color: #bbf7d0; background: #f0fdf4; }
+    .store-info { display: flex; align-items: center; gap: 7px; flex: 1; flex-wrap: wrap; }
+    .store-logo { font-size: 1.05rem; }
+    .store-name { font-weight: 600; font-size: .88rem; }
+    .best-badge { background: var(--success); color: #fff; font-size: .68rem; font-weight: 700; padding: 2px 6px; border-radius: var(--radius-pill); }
+    .oos-badge { background: #f3f4f6; color: var(--text-muted); font-size: .68rem; font-weight: 600; padding: 2px 6px; border-radius: var(--radius-pill); }
+    .store-pricing { text-align: right; }
+    .store-p { font-size: 1.08rem; font-weight: 800; color: var(--primary); }
+    .store-ship { font-size: .72rem; color: var(--text-muted); }
+    .free-ship { color: var(--success) !important; font-weight: 600; }
+
+    /* Specifikationer */
+    .specs-grid { display: flex; flex-direction: column; }
+    .spec-row { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: .85rem; }
+    .spec-row:last-child { border-bottom: none; }
+    .spec-k { color: var(--text-sec); font-weight: 500; flex-shrink: 0; max-width: 50%; }
+    .spec-v { font-weight: 600; text-align: right; }
+
+    /* Prishistorik */
+    .chart-wrap { border: 1.5px solid var(--border); border-radius: var(--radius); padding: 18px; background: #fff; margin-bottom: 10px; }
+    #price-chart { width: 100%; display: block; }
+
+    /* Demo-notice */
+    .demo-note { font-size: .73rem; color: var(--text-muted); padding: 7px 11px; background: #fef9c3; border-radius: var(--radius-sm); border-left: 3px solid #fbbf24; margin-top: 9px; }
+
+    /* Jämförelsemodal */
+    .cmp-cols { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin-bottom: 20px; }
+    .cmp-col { display: flex; flex-direction: column; align-items: center; gap: 9px; padding: 18px; border: 1.5px solid var(--border); border-radius: var(--radius); text-align: center; }
+    .cmp-img { width: 100px; height: 75px; object-fit: contain; }
+    .cmp-col h3 { font-size: .9rem; }
+    .cmp-price { font-size: 1.2rem; font-weight: 800; color: var(--primary); }
+    .cmp-rating { font-size: .78rem; color: var(--text-sec); }
+    .cmp-tbl { width: 100%; border-collapse: collapse; font-size: .82rem; }
+    .cmp-tbl th { text-align: left; padding: 9px 11px; background: var(--bg); font-weight: 600; }
+    .cmp-tbl td { padding: 9px 11px; text-align: center; }
+    .cmp-tbl tr:nth-child(even) td, .cmp-tbl tr:nth-child(even) th { background: #f8fafc; }
+    .cmp-tbl .na { color: var(--text-muted); }
+
+    /* Jämför-bar */
+    .cmp-bar { position: fixed; bottom: 0; left: 0; right: 0; background: var(--primary); color: #fff; padding: 11px 20px; display: flex; align-items: center; gap: 14px; z-index: 150; box-shadow: 0 -4px 20px rgba(0,0,0,.2); flex-wrap: wrap; }
+    .cmp-bar-lbl { font-weight: 700; font-size: .88rem; flex-shrink: 0; }
+    .cmp-bar-items { display: flex; gap: 7px; flex: 1; flex-wrap: wrap; }
+    .cmp-item { display: flex; align-items: center; gap: 7px; background: rgba(255,255,255,.15); padding: 3px 9px; border-radius: var(--radius-pill); font-size: .8rem; }
+    .cmp-remove { font-size: .95rem; color: rgba(255,255,255,.7); line-height: 1; }
+    .cmp-remove:hover { color: #fff; }
+    .cmp-hint { font-size: .75rem; opacity: .6; }
+
+    /* Favoritsida */
+    .fav-header { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; padding-bottom: 18px; border-bottom: 1.5px solid var(--border); }
+    .empty-state { text-align: center; padding: 72px 20px; }
+    .empty-icon { font-size: 3.5rem; margin-bottom: 16px; }
+    .empty-state h2 { margin-bottom: 8px; }
+    .empty-state p { color: var(--text-sec); margin-bottom: 20px; }
+
+    /* Sidfot */
+    .site-footer { background: var(--text); color: rgba(255,255,255,.75); padding: 52px 0 28px; margin-top: 72px; }
+    .footer-grid { display: grid; grid-template-columns: 2fr repeat(3,1fr); gap: 36px; margin-bottom: 40px; }
+    .footer-desc { margin-top: 10px; font-size: .85rem; line-height: 1.6; max-width: 260px; }
+    .footer-col h4 { color: #fff; font-size: .92rem; margin-bottom: 14px; }
+    .footer-links { display: flex; flex-direction: column; gap: 7px; }
+    .footer-links a { font-size: .85rem; color: rgba(255,255,255,.6); transition: color .18s; }
+    .footer-links a:hover { color: var(--accent); }
+    .footer-bottom { border-top: 1px solid rgba(255,255,255,.1); padding-top: 20px; display: flex; justify-content: space-between; align-items: center; font-size: .78rem; gap: 14px; flex-wrap: wrap; }
+    .footer-bottom-links { display: flex; gap: 18px; }
+    .footer-bottom-links a { color: rgba(255,255,255,.45); }
+    .footer-bottom-links a:hover { color: var(--accent); }
+    .demo-footer-badge { background: rgba(78,204,163,.15); border: 1px solid rgba(78,204,163,.3); color: var(--accent); padding: 3px 10px; border-radius: var(--radius-pill); font-size: .72rem; font-weight: 600; }
+
+    /* Toast */
+    #toast-wrap { position: fixed; bottom: 76px; right: 18px; z-index: 300; display: flex; flex-direction: column; gap: 9px; pointer-events: none; }
+    .toast { background: var(--text); color: #fff; padding: 11px 18px; border-radius: var(--radius); font-size: .85rem; font-weight: 500; box-shadow: 0 8px 32px var(--shadow); opacity: 0; transform: translateX(18px); transition: all .28s ease; pointer-events: auto; max-width: 290px; border-left: 4px solid transparent; }
+    .toast.show { opacity: 1; transform: translateX(0); }
+    .toast-success { border-left-color: var(--success); }
+    .toast-warning { border-left-color: var(--warning); }
+    .toast-info { border-left-color: #60a5fa; }
+
+    /* Scroll-top */
+    #scroll-top { position: fixed; bottom: 86px; right: 18px; z-index: 149; width: 42px; height: 42px; background: var(--primary); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 16px var(--shadow); font-size: 1rem; opacity: 0; transform: translateY(10px); transition: all .18s; pointer-events: none; }
+    #scroll-top.vis { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    #scroll-top:hover { background: #0a3270; transform: translateY(-2px); }
+
+    /* Animationer */
+    @keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+    .product-card { animation: fadeIn .3s ease both; }
+
+    /* Responsiv */
+    @media(max-width:1024px) { .footer-grid { grid-template-columns: 1fr 1fr; } .modal-body { grid-template-columns: 260px 1fr; } }
+    @media(max-width:768px) {
+      :root { --header-h: 60px; }
+      .header-search { display: none; }
+      .header-nav { display: none; }
+      .mob-btn { display: flex; }
+      .hero { padding: 44px 0 60px; }
+      .cat-grid { grid-template-columns: repeat(4,1fr); gap: 7px; }
+      .cat-card { padding: 12px 7px; }
+      .cat-name { font-size: .72rem; }
+      .products-grid { grid-template-columns: repeat(auto-fill,minmax(155px,1fr)); gap: 10px; }
+      .card-actions { flex-direction: column; }
+      .card-actions .btn-outline { display: none; }
+      .modal { padding: 8px; align-items: flex-end; }
+      .modal-content { border-radius: 16px 16px 0 0; max-height: 95vh; }
+      .modal-body { grid-template-columns: 1fr; }
+      .modal-left { border-right: none; border-bottom: 1px solid var(--border); padding: 18px; }
+      .modal-img-wrap { max-width: 180px; margin: 0 auto; }
+      .modal-actions { flex-direction: row; }
+      .modal-right { padding: 18px; max-height: none; }
+      .footer-grid { grid-template-columns: 1fr 1fr; gap: 20px; }
+      .footer-brand { grid-column: 1/-1; }
+      .cmp-bar { flex-direction: column; align-items: flex-start; }
+      .cmp-cols { grid-template-columns: 1fr; }
+    }
+    @media(max-width:480px) {
+      .products-grid { grid-template-columns: 1fr 1fr; gap: 9px; }
+      .hero h1 { font-size: 1.65rem; }
+      .footer-grid { grid-template-columns: 1fr; }
+      .section { padding: 32px 0; }
+      .section-header { flex-direction: column; align-items: flex-start; }
+      .cmp-cols { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="logo" href="#" onclick="goHome();return false;" aria-label="PricePilot hem">
+      <svg width="34" height="34" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="18" cy="18" r="18" fill="#0d47a1"/>
+        <path d="M18 8L28 18L18 28L8 18Z" fill="none" stroke="#4ecca3" stroke-width="2.5" stroke-linejoin="round"/>
+        <circle cx="18" cy="18" r="4" fill="#4ecca3"/>
+        <line x1="18" y1="4" x2="18" y2="8" stroke="#4ecca3" stroke-width="2" stroke-linecap="round"/>
+        <line x1="28" y1="18" x2="32" y2="18" stroke="#4ecca3" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span class="logo-text">Price<span>Pilot</span></span>
+    </a>
+    <div class="header-search">
+      <input type="search" class="search-input" placeholder="Sök produkt eller kategori…" aria-label="Sök">
+      <span class="s-icon">🔍</span>
+    </div>
+    <nav class="header-nav">
+      <span class="nav-link" onclick="goHome()">Hem</span>
+      <span class="nav-link" onclick="document.getElementById('categories').scrollIntoView({behavior:'smooth'})">Kategorier</span>
+      <span class="fav-nav" onclick="goFavs()">❤️ Favoriter<span class="fav-count" style="display:none"></span></span>
+    </nav>
+    <button class="mob-btn" id="mobBtn" aria-label="Meny">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+  <div class="mob-menu" id="mobMenu">
+    <input type="search" class="search-input" placeholder="Sök…" style="width:100%;padding:9px 14px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:.93rem;" aria-label="Sök">
+    <span class="nav-link" onclick="goHome();closeMob()">🏠 Hem</span>
+    <span class="nav-link" onclick="document.getElementById('categories').scrollIntoView({behavior:'smooth'});closeMob()">📂 Kategorier</span>
+    <span class="nav-link" onclick="goFavs();closeMob()">❤️ Favoriter</span>
+    <span class="nav-link" onclick="document.getElementById('deals').scrollIntoView({behavior:'smooth'});closeMob()">🔥 Erbjudanden</span>
+  </div>
+</header>
+
+<!-- STARTSIDA -->
+<div id="homePage">
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-inner">
+        <div class="hero-badge">✨ Demo-version med fiktiva priser</div>
+        <h1>Hitta bästa priset.<br><span class="acc">Varje gång.</span></h1>
+        <p class="hero-sub">Jämför priser från flera butiker och gör smartare köp. Spara tid – och pengar.</p>
+        <div class="hero-box">
+          <input type="search" id="heroSearch" class="search-input" placeholder="Vad letar du efter? T.ex. iPhone 16, RTX 5070…" aria-label="Sök produkter">
+          <button onclick="heroSearch()">🔍 Sök</button>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat">📦 <strong>22+</strong> produkter</div>
+          <div class="hero-stat">🏪 <strong>10+</strong> butiker</div>
+          <div class="hero-stat">💰 <strong>Alltid</strong> bästa priset</div>
+          <div class="hero-stat">⭐ <strong>Jämför</strong> gratis</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Kategorier -->
+  <section class="section-sm" id="categories">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Populära kategorier</h2>
+          <p class="section-sub">Bläddra bland produkter efter kategori</p>
+        </div>
+      </div>
+      <div class="cat-grid" id="catGrid"></div>
+    </div>
+  </section>
+
+  <!-- Sökresultat (dold) -->
+  <section class="section hidden" id="resultsSection">
+    <div class="container">
+      <div class="filter-bar">
+        <span class="filter-lbl">Sortera:</span>
+        <select id="sortSel" class="sort-sel" aria-label="Sortering">
+          <option value="relevance">Relevans</option>
+          <option value="price-asc">Lägsta pris</option>
+          <option value="price-desc">Högsta pris</option>
+          <option value="rating">Bästa betyg</option>
+          <option value="popularity">Populäraste</option>
+        </select>
+        <span id="resCount" class="res-count" aria-live="polite"></span>
+        <button class="clear-btn" onclick="clearSearch()">✕ Rensa</button>
+      </div>
+      <div class="products-grid" id="searchResults"></div>
+    </div>
+  </section>
+
+  <!-- Populära produkter -->
+  <section class="section" id="popularSection">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Populära produkter</h2>
+          <p class="section-sub">Mest efterfrågade just nu</p>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="showAll()">Visa alla →</button>
+      </div>
+      <div class="products-grid" id="popularGrid"></div>
+    </div>
+  </section>
+
+  <!-- Erbjudanden -->
+  <section class="section" id="deals" style="background:linear-gradient(to bottom,#fff,#f0f9ff)">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <div class="deals-badge">🔥 Veckans erbjudanden</div>
+          <h2 class="section-title">Populära erbjudanden</h2>
+          <p class="section-sub">Tidsbegränsade rabatter – fiktiva demopriser</p>
+        </div>
+      </div>
+      <div class="products-grid" id="dealsGrid"></div>
+    </div>
+  </section>
+</div>
+
+<!-- FAVORITSIDA -->
+<div id="favsPage" class="hidden">
+  <section class="section">
+    <div class="container">
+      <div class="fav-header">
+        <button class="btn btn-secondary" onclick="goHome()">← Tillbaka</button>
+        <div>
+          <h1 style="font-size:1.75rem">❤️ Mina favoriter</h1>
+          <p style="color:var(--text-sec)">Dina sparade produkter</p>
+        </div>
+      </div>
+      <div class="products-grid" id="favsGrid"></div>
+    </div>
+  </section>
+</div>
+
+<!-- SIDFOT -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="logo">
+          <svg width="30" height="30" viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="18" fill="#1565c0"/><path d="M18 8L28 18L18 28L8 18Z" fill="none" stroke="#4ecca3" stroke-width="2.5" stroke-linejoin="round"/><circle cx="18" cy="18" r="4" fill="#4ecca3"/></svg>
+          <span class="logo-text">Price<span>Pilot</span></span>
+        </div>
+        <p class="footer-desc">PricePilot hjälper dig hitta bästa priset på elektronik, datorer, mobiltelefoner och mer.</p>
+        <div class="demo-footer-badge" style="margin-top:14px;display:inline-block">⚠️ Demo-version med fiktiva priser</div>
+      </div>
+      <div class="footer-col">
+        <h4>Kategorier</h4>
+        <div class="footer-links">
+          <a href="#" onclick="filterCat('datorer');return false">Datorer</a>
+          <a href="#" onclick="filterCat('grafikkort');return false">Grafikkort</a>
+          <a href="#" onclick="filterCat('mobiltelefoner');return false">Mobiltelefoner</a>
+          <a href="#" onclick="filterCat('horlurar');return false">Hörlurar</a>
+          <a href="#" onclick="filterCat('gaming');return false">Gaming</a>
+          <a href="#" onclick="filterCat('hemelektronik');return false">Hemelektronik</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>PricePilot</h4>
+        <div class="footer-links">
+          <a href="#">Om oss</a><a href="#">Hur det fungerar</a>
+          <a href="#">Butiksinformation</a><a href="#">Karriär</a><a href="#">Kontakt</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Hjälp</h4>
+        <div class="footer-links">
+          <a href="#">Vanliga frågor</a><a href="#">Prisvakt</a>
+          <a href="#">Recensioner</a><a href="#">API</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 PricePilot. Byggd med ❤️ i Sverige.</span>
+      <div class="footer-bottom-links"><a href="#">Integritetspolicy</a><a href="#">Användarvillkor</a><a href="#">Cookies</a></div>
+      <span style="color:rgba(255,255,255,.35);font-size:.74rem">⚠️ Alla priser är fiktiva demodata</span>
+    </div>
+  </div>
+</footer>
+
+<!-- PRODUKTMODAL -->
+<div id="productModal" class="modal hidden" role="dialog" aria-modal="true"></div>
+
+<!-- JÄMFÖRELSEMODAL -->
+<div id="compareModal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-backdrop" onclick="closeModal('compareModal')"></div>
+  <div class="modal-content" style="padding:28px;max-width:960px">
+    <button class="modal-close" onclick="closeModal('compareModal')">×</button>
+    <h2 style="margin-bottom:18px">⚖️ Produktjämförelse</h2>
+    <div class="cmp-cols" id="cmpCols"></div>
+    <div style="overflow-x:auto">
+      <table class="cmp-tbl">
+        <thead><tr><th style="min-width:150px">Specifikation</th></tr></thead>
+        <tbody id="cmpTbody"></tbody>
+      </table>
+    </div>
+    <p class="demo-note" style="margin-top:14px">⚠️ Alla priser och data är fiktiva demodata.</p>
+  </div>
+</div>
+
+<!-- JÄMFÖR-BAR -->
+<div id="cmpBar" class="cmp-bar hidden">
+  <span class="cmp-bar-lbl">⚖️ Jämförelselista:</span>
+  <div class="cmp-bar-items" id="cmpBarItems"></div>
+  <span class="cmp-hint" id="cmpHint"></span>
+  <button class="btn btn-accent btn-sm" id="cmpNowBtn" onclick="openCompare()" disabled>Jämför nu →</button>
+</div>
+
+<!-- TOAST -->
+<div id="toast-wrap" aria-live="polite"></div>
+
+<!-- SCROLL-TOPPEN -->
+<button id="scroll-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Upp">▲</button>
+
+<script>
+// ============================================================
+// PRODUKTDATA
+// ============================================================
+function catImg(cat, name) {
+  const c = {grafikkort:["#1a1a2e","#4ecca3"],datorer:["#0d2137","#60a5fa"],mobiltelefoner:["#1a1a2e","#a78bfa"],horlurar:["#1a2e1a","#34d399"],gaming:["#2e1a1a","#f87171"],cykling:["#1a2e1a","#fbbf24"],traning:["#1a1a2e","#fb923c"],hemelektronik:["#0d1a2e","#38bdf8"]};
+  const [bg,fg] = c[cat]||["#1a1a2e","#4ecca3"];
+  const s = name.replace(/[^A-Za-z0-9 ]/g,"").substring(0,16);
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='400' height='300'><rect width='400' height='300' fill='${bg}'/><circle cx='200' cy='120' r='55' fill='${fg}' opacity='0.15'/><text x='200' y='148' font-family='system-ui,sans-serif' font-size='15' font-weight='700' fill='${fg}' text-anchor='middle'>${s}</text><text x='200' y='172' font-family='system-ui,sans-serif' font-size='11' fill='${fg}' opacity='0.5' text-anchor='middle'>Demo</text></svg>`;
+  return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+}
+
+const PRODUCTS = [
+  {id:1,name:"NVIDIA GeForce RTX 5060",cat:"grafikkort",rating:4.6,reviews:312,price:3499,desc:"NVIDIA:s senaste mainstream-grafikkort med DLSS 4 och ray tracing-stöd. Perfekt för 1080p och 1440p-gaming.",specs:{"VRAM":"8 GB GDDR7","Minnesbuss":"128-bit","Boostklockfrekvens":"2,6 GHz","TDP":"150W","Anslutning":"PCIe 5.0 x16","Utgångar":"3x DP 2.1, 1x HDMI 2.1"},stores:[{n:"TechDen",p:3499,s:0,ok:true,i:"🏪"},{n:"Webhallen",p:3649,s:49,ok:true,i:"🛒"},{n:"Komplett",p:3699,s:0,ok:true,i:"💻"},{n:"NetOnNet",p:3799,s:29,ok:false,i:"📦"},{n:"Elgiganten",p:3899,s:0,ok:true,i:"⚡"}],hist:[3899,3799,3699,3649,3599,3549,3499,3499,3499,3499,3499,3499],popular:true,disc:null},
+  {id:2,name:"NVIDIA GeForce RTX 5070",cat:"grafikkort",rating:4.8,reviews:198,price:5299,desc:"High-end grafikkort med exceptionell 4K-prestanda, DLSS 4 Multi Frame Generation och avancerat ray tracing.",specs:{"VRAM":"12 GB GDDR7","Minnesbuss":"192-bit","Boostklockfrekvens":"2,9 GHz","TDP":"200W","Anslutning":"PCIe 5.0 x16"},stores:[{n:"TechDen",p:5299,s:0,ok:true,i:"🏪"},{n:"Webhallen",p:5499,s:49,ok:true,i:"🛒"},{n:"Komplett",p:5549,s:0,ok:false,i:"💻"},{n:"NetOnNet",p:5699,s:29,ok:true,i:"📦"}],hist:[6299,6099,5899,5699,5499,5399,5299,5299,5299,5299,5299,5299],popular:true,disc:null},
+  {id:3,name:"iPhone 16 Pro Max 256GB",cat:"mobiltelefoner",rating:4.7,reviews:1024,price:14990,desc:"Apples flaggskeppstelefon med A18 Pro-chip, avancerat kamerasystem och titaniumram.",specs:{"Chip":"Apple A18 Pro","Skärm":"6,9\" Super Retina XDR","Uppdateringsfrekvens":"120 Hz ProMotion","Kamera":"48 MP + 48 MP + 12 MP","Batteri":"4685 mAh","Lagring":"256 GB","OS":"iOS 18"},stores:[{n:"Apple Store",p:14990,s:0,ok:true,i:"🍎"},{n:"Elgiganten",p:14990,s:0,ok:true,i:"⚡"},{n:"TechDen",p:15290,s:0,ok:true,i:"🏪"},{n:"NetOnNet",p:15490,s:29,ok:true,i:"📦"}],hist:[15490,15490,15290,15290,14990,14990,14990,14990,14990,14990,14990,14990],popular:true,disc:10},
+  {id:4,name:"Samsung Galaxy S25 Ultra",cat:"mobiltelefoner",rating:4.6,reviews:756,price:13990,desc:"Samsungs kraftfullaste telefon med integrerad S Pen, 200 MP kamera och Snapdragon 8 Elite.",specs:{"Chip":"Snapdragon 8 Elite","Skärm":"6,9\" Dynamic AMOLED 2X","Uppdateringsfrekvens":"120 Hz","Kamera":"200 MP + 50 MP + 10 MP","Batteri":"5000 mAh","S Pen":"Inkluderad"},stores:[{n:"Samsung Store",p:13990,s:0,ok:true,i:"📱"},{n:"Elgiganten",p:14290,s:0,ok:true,i:"⚡"},{n:"Webhallen",p:14490,s:49,ok:true,i:"🛒"},{n:"TechDen",p:14590,s:0,ok:false,i:"🏪"}],hist:[14990,14990,14790,14590,14290,14090,13990,13990,13990,13990,13990,13990],popular:true,disc:8},
+  {id:5,name:"Sony WH-1000XM5",cat:"horlurar",rating:4.8,reviews:2341,price:2990,desc:"Branschledande brusreducering med 30 timmars batteritid och kristallklar samtalskvalitet.",specs:{"Typ":"Over-ear, trådlösa","Brusreducering":"Aktiv ANC","Batteritid":"30 timmar","Bluetooth":"5.2","Codec":"LDAC, AAC, SBC","Vikt":"250 g"},stores:[{n:"TechDen",p:2990,s:0,ok:true,i:"🏪"},{n:"Elgiganten",p:3290,s:0,ok:true,i:"⚡"},{n:"Webhallen",p:3390,s:49,ok:true,i:"🛒"},{n:"Komplett",p:3490,s:0,ok:true,i:"💻"}],hist:[3990,3790,3590,3390,3290,3190,3090,2990,2990,2990,2990,2990],popular:true,disc:20},
+  {id:6,name:"Apple AirPods 4 (ANC)",cat:"horlurar",rating:4.5,reviews:892,price:1899,desc:"Apples senaste in-ear-hörlurar med aktivt brusreducering och personlig Spatial Audio.",specs:{"Typ":"In-ear, trådlösa","Chip":"Apple H2","Brusreducering":"ANC","Batteritid":"6 tim (30 med fodral)","Vattentålighet":"IP54","Bluetooth":"5.3"},stores:[{n:"Apple Store",p:1899,s:0,ok:true,i:"🍎"},{n:"TechDen",p:1999,s:0,ok:true,i:"🏪"},{n:"Elgiganten",p:1999,s:0,ok:true,i:"⚡"},{n:"NetOnNet",p:2099,s:29,ok:true,i:"📦"}],hist:[2199,2099,1999,1999,1999,1899,1899,1899,1899,1899,1899,1899],popular:false,disc:null},
+  {id:7,name:"Logitech G Pro X Superlight 2",cat:"gaming",rating:4.9,reviews:1456,price:1099,desc:"Världens lättaste trådlösa gamingmus med HERO 2 sensor och 95 timmars batteritid.",specs:{"Sensor":"HERO 2 (25 600 DPI)","Vikt":"60 g","Trådlös":"LIGHTSPEED 2.4GHz","Batteritid":"95 timmar","Polling rate":"1000 Hz"},stores:[{n:"Webhallen",p:1099,s:49,ok:true,i:"🛒"},{n:"TechDen",p:1199,s:0,ok:true,i:"🏪"},{n:"Komplett",p:1249,s:0,ok:true,i:"💻"},{n:"Elgiganten",p:1299,s:0,ok:false,i:"⚡"}],hist:[1499,1399,1349,1299,1249,1199,1149,1099,1099,1099,1099,1099],popular:true,disc:15},
+  {id:8,name:"Samsung 990 EVO 2TB SSD",cat:"datorer",rating:4.5,reviews:634,price:899,desc:"NVMe SSD med läs- och skrivhastigheter upp till 5 000 MB/s. Perfekt uppgradering.",specs:{"Kapacitet":"2 TB","Formfaktor":"M.2 2280","Gränssnitt":"PCIe 5.0 x4","Läshastighet":"5 000 MB/s","Skrivhastighet":"4 200 MB/s","Garantitid":"5 år"},stores:[{n:"Komplett",p:899,s:0,ok:true,i:"💻"},{n:"TechDen",p:949,s:0,ok:true,i:"🏪"},{n:"NetOnNet",p:979,s:29,ok:true,i:"📦"},{n:"Webhallen",p:999,s:49,ok:true,i:"🛒"}],hist:[1299,1199,1099,999,979,949,929,899,899,899,899,899],popular:false,disc:null},
+  {id:9,name:"Garmin Forerunner 265",cat:"traning",rating:4.7,reviews:423,price:3990,desc:"Avancerad löparklocka med AMOLED-skärm, träningsreadihet och multi-band GPS.",specs:{"Skärm":"1,3\" AMOLED","GPS":"Multi-band","Batteritid":"15 dagar","Vattentålighet":"5 ATM","Betallösning":"Garmin Pay"},stores:[{n:"SportHuset",p:3990,s:0,ok:true,i:"🏃"},{n:"Elgiganten",p:4290,s:0,ok:true,i:"⚡"},{n:"TechDen",p:4390,s:0,ok:true,i:"🏪"},{n:"Webhallen",p:4490,s:49,ok:false,i:"🛒"}],hist:[4990,4790,4590,4390,4290,4190,4090,3990,3990,3990,3990,3990],popular:false,disc:10},
+  {id:10,name:"Trek Marlin 5 (2025)",cat:"cykling",rating:4.4,reviews:187,price:7990,desc:"Allsidig hardtail-mountainbike med hydrauliska skivbromsar och Shimano Deore-växlarna.",specs:{"Ram":"Trek Alpha Gold Aluminium","Drivlina":"Shimano Deore 10-speed","Bromsar":"Hydraulisk skivbroms","Hjulstorlek":"29\"","Vikt":"14,2 kg"},stores:[{n:"CykelCity",p:7990,s:0,ok:true,i:"🚴"},{n:"SportHuset",p:8290,s:0,ok:true,i:"🏃"},{n:"Bikeshop",p:8490,s:149,ok:true,i:"🛠️"}],hist:[9490,9290,9090,8890,8690,8490,8290,8090,7990,7990,7990,7990],popular:false,disc:null},
+  {id:11,name:"ASUS ROG Swift OLED 27\" QHD",cat:"datorer",rating:4.8,reviews:267,price:7499,desc:"27\" QHD OLED-gamingskärm med 240 Hz, 0,03 ms responstid och G-Sync.",specs:{"Storlek":"27\"","Panel":"WOLED","Upplösning":"2560×1440","Uppdateringsfrekvens":"240 Hz","Responstid":"0,03 ms","HDR":"HDR True Black 400"},stores:[{n:"Webhallen",p:7499,s:49,ok:true,i:"🛒"},{n:"Komplett",p:7699,s:0,ok:true,i:"💻"},{n:"TechDen",p:7899,s:0,ok:false,i:"🏪"}],hist:[8999,8699,8399,8099,7799,7699,7599,7499,7499,7499,7499,7499],popular:false,disc:null},
+  {id:12,name:"Apple MacBook Pro 14\" M4 Pro",cat:"datorer",rating:4.9,reviews:892,price:22990,desc:"Kraftfull professionell laptop med M4 Pro-chip, Liquid Retina XDR och 24 timmars batteritid.",specs:{"Chip":"Apple M4 Pro","CPU-kärnor":"12 (8P+4E)","RAM":"24 GB","Lagring":"512 GB SSD","Skärm":"14,2\" Liquid Retina XDR","Batteritid":"24 timmar"},stores:[{n:"Apple Store",p:22990,s:0,ok:true,i:"🍎"},{n:"TechDen",p:23490,s:0,ok:true,i:"🏪"},{n:"Elgiganten",p:23990,s:0,ok:true,i:"⚡"}],hist:[24990,24490,23990,23490,23490,22990,22990,22990,22990,22990,22990,22990],popular:true,disc:null},
+  {id:13,name:"PlayStation 5 Pro",cat:"gaming",rating:4.7,reviews:2156,price:7990,desc:"Uppgraderad PlayStation 5 med förbättrad GPU, 2 TB lagring och stöd för 8K-gaming.",specs:{"GPU":"AMD RDNA 3.5 (33.5 TF)","RAM":"16 GB GDDR6","Lagring":"2 TB NVMe SSD","Upplösning":"Upp till 8K","Ray Tracing":"Ja, förbättrad"},stores:[{n:"Elgiganten",p:7990,s:0,ok:true,i:"⚡"},{n:"NetOnNet",p:7990,s:29,ok:true,i:"📦"},{n:"GameStop",p:8290,s:0,ok:false,i:"🎮"},{n:"Webhallen",p:8490,s:49,ok:true,i:"🛒"}],hist:[8990,8790,8590,8390,8190,7990,7990,7990,7990,7990,7990,7990],popular:true,disc:5},
+  {id:14,name:"Bose QuietComfort Ultra",cat:"horlurar",rating:4.7,reviews:1123,price:3490,desc:"Boses flaggskeppshörlurar med World Class ANC, Immersive Audio och 24 timmars batteritid.",specs:{"Typ":"Over-ear, trådlösa","ANC":"Adaptiv brusreducering","Spatial Audio":"Immersive Audio","Batteritid":"24 timmar","Bluetooth":"5.3"},stores:[{n:"TechDen",p:3490,s:0,ok:true,i:"🏪"},{n:"Elgiganten",p:3690,s:0,ok:true,i:"⚡"},{n:"Webhallen",p:3790,s:49,ok:true,i:"🛒"}],hist:[4490,4290,4090,3890,3690,3590,3490,3490,3490,3490,3490,3490],popular:false,disc:null},
+  {id:15,name:"Samsung Galaxy Watch 7",cat:"traning",rating:4.5,reviews:567,price:2990,desc:"Avancerad smartklocka med kroppsskanner, sömnanalys och AI-hälsofunktioner.",specs:{"Skärm":"1,3\" Super AMOLED","GPS":"L1+L5 Dual frequency","Batteritid":"40 timmar","Vattentålighet":"5 ATM + IP68","OS":"Wear OS 5"},stores:[{n:"Samsung Store",p:2990,s:0,ok:true,i:"📱"},{n:"Elgiganten",p:3190,s:0,ok:true,i:"⚡"},{n:"NetOnNet",p:3290,s:29,ok:true,i:"📦"}],hist:[3490,3390,3290,3190,3090,2990,2990,2990,2990,2990,2990,2990],popular:false,disc:12},
+  {id:16,name:"Corsair K100 RGB Tangentbord",cat:"gaming",rating:4.6,reviews:789,price:1799,desc:"Mekaniskt gaming-tangentbord med OPX optiska switchar och per-tangent RGB.",specs:{"Switchar":"Corsair OPX (optiska)","Aktiveringspunkt":"1,0 mm","Belysning":"Per-tangent RGB","Polling rate":"4000 Hz"},stores:[{n:"Webhallen",p:1799,s:49,ok:true,i:"🛒"},{n:"Komplett",p:1899,s:0,ok:true,i:"💻"},{n:"TechDen",p:1999,s:0,ok:true,i:"🏪"}],hist:[2299,2199,2099,1999,1899,1799,1799,1799,1799,1799,1799,1799],popular:false,disc:null},
+  {id:17,name:"LG OLED C4 65\" TV",cat:"hemelektronik",rating:4.9,reviews:1876,price:14990,desc:"Branschledande 4K OLED-TV med α9 AI Processor Gen7 och Dolby Vision IQ.",specs:{"Storlek":"65\"","Panel":"OLED evo","Upplösning":"4K","Uppdateringsfrekvens":"120 Hz","HDR":"Dolby Vision, HDR10","HDMI":"4x HDMI 2.1"},stores:[{n:"Elgiganten",p:14990,s:0,ok:true,i:"⚡"},{n:"NetOnNet",p:15490,s:29,ok:true,i:"📦"},{n:"Webhallen",p:15990,s:149,ok:true,i:"🛒"}],hist:[19990,18990,17990,16990,15990,15490,14990,14990,14990,14990,14990,14990],popular:true,disc:20},
+  {id:18,name:"Dyson V15 Detect Absolute",cat:"hemelektronik",rating:4.6,reviews:1023,price:7490,desc:"Dysons kraftfullaste dammsugare med laser-dammdetektion och 60 minuters batteritid.",specs:{"Sugtryck":"230 AW","Batteritid":"60 minuter","Filter":"HEPA","Laser Slim Fluffy":"Ja","LCD-skärm":"Ja"},stores:[{n:"Elgiganten",p:7490,s:0,ok:true,i:"⚡"},{n:"TechDen",p:7690,s:0,ok:true,i:"🏪"},{n:"NetOnNet",p:7890,s:29,ok:true,i:"📦"}],hist:[9490,8990,8490,7990,7690,7490,7490,7490,7490,7490,7490,7490],popular:false,disc:null},
+  {id:19,name:"Specialized Rockhopper Comp 29",cat:"cykling",rating:4.5,reviews:134,price:9490,desc:"Specialiseds populära hardtail-MTB med SRAM SX Eagle 12-speed och hydrauliska bromsar.",specs:{"Ram":"Specialized A1 Aluminium","Drivlina":"SRAM SX Eagle 12-speed","Bromsar":"Hydraulisk skivbroms","Hjulstorlek":"29\""},stores:[{n:"CykelCity",p:9490,s:0,ok:true,i:"🚴"},{n:"Bikeshop",p:9890,s:149,ok:true,i:"🛠️"},{n:"SportHuset",p:10290,s:0,ok:false,i:"🏃"}],hist:[11490,10990,10490,9990,9690,9490,9490,9490,9490,9490,9490,9490],popular:false,disc:null},
+  {id:20,name:"AMD Ryzen 9 9900X Processor",cat:"datorer",rating:4.7,reviews:445,price:4299,desc:"AMDs topprocessor med 12 kärnor och 24 trådar baserad på Zen 5-arkitektur.",specs:{"Arkitektur":"AMD Zen 5","Kärnor/Trådar":"12/24","Basklockfrekvens":"4,4 GHz","Maxklockfrekvens":"5,6 GHz","TDP":"120W","Socket":"AM5"},stores:[{n:"Komplett",p:4299,s:0,ok:true,i:"💻"},{n:"TechDen",p:4499,s:0,ok:true,i:"🏪"},{n:"Webhallen",p:4699,s:49,ok:true,i:"🛒"},{n:"NetOnNet",p:4799,s:29,ok:false,i:"📦"}],hist:[5299,5099,4899,4699,4599,4499,4399,4299,4299,4299,4299,4299],popular:false,disc:null},
+  {id:21,name:"Jabra Evolve2 85 Headset",cat:"horlurar",rating:4.6,reviews:318,price:2990,desc:"Professionellt kontorshuvud med 10-mikrofon-array, ANC och 37 timmars batteritid.",specs:{"Typ":"Over-ear, trådlös","Mikrofoner":"10 (array)","ANC":"Avancerad hybrid","Batteritid":"37 timmar","Teams-certifikat":"Ja"},stores:[{n:"TechDen",p:2990,s:0,ok:true,i:"🏪"},{n:"Webhallen",p:3190,s:49,ok:true,i:"🛒"},{n:"Komplett",p:3390,s:0,ok:true,i:"💻"}],hist:[3990,3790,3590,3390,3190,2990,2990,2990,2990,2990,2990,2990],popular:false,disc:null},
+  {id:22,name:"Peloton Bike+ Hometrainer",cat:"traning",rating:4.4,reviews:892,price:24990,desc:"Premium motionscykel med roterbar 23,8\" HD-skärm och automatisk motståndsanpassning.",specs:{"Skärm":"23,8\" HD-pekskärm (roterbar)","Motstånd":"Automatisk 100-stegs","Max-vikt":"136 kg","Vikt":"72 kg"},stores:[{n:"Peloton",p:24990,s:0,ok:true,i:"🚴"},{n:"SportHuset",p:25990,s:0,ok:false,i:"🏃"}],hist:[29990,28990,27990,26990,25990,24990,24990,24990,24990,24990,24990,24990],popular:false,disc:null}
+];
+
+PRODUCTS.forEach(p => { p.image = catImg(p.cat, p.name); });
+
+const CATEGORIES = [
+  {id:"datorer",name:"Datorer",icon:"💻"},
+  {id:"grafikkort",name:"Grafikkort",icon:"🖥️"},
+  {id:"mobiltelefoner",name:"Mobiltelefoner",icon:"📱"},
+  {id:"horlurar",name:"Hörlurar",icon:"🎧"},
+  {id:"gaming",name:"Gaming",icon:"🎮"},
+  {id:"cykling",name:"Cykling",icon:"🚴"},
+  {id:"traning",name:"Träning",icon:"🏋️"},
+  {id:"hemelektronik",name:"Hemelektronik",icon:"📺"}
+];
+
+const MONTHS = ["Dec","Jan","Feb","Mar","Apr","Maj","Jun","Jul","Aug","Sep","Okt","Nov"];
+
+// ============================================================
+// HELPERS
+// ============================================================
+const fp = n => n.toLocaleString("sv-SE")+" kr";
+const lowestStore = p => p.stores.reduce((m,s)=>s.p<m.p?s:m);
+const totalP = s => s.p+(s.s||0);
+const savings = p => { const ps=p.stores.map(s=>s.p); return Math.max(...ps)-Math.min(...ps); };
+const catName = id => CATEGORIES.find(c=>c.id===id)?.name||id;
+
+// ============================================================
+// LOCALSTORAGE
+// ============================================================
+const FAV_KEY="pp_favs", CMP_KEY="pp_cmp", MAX_CMP=3;
+const getFavs = ()=>{ try{return JSON.parse(localStorage.getItem(FAV_KEY))||[];}catch{return[];} };
+const saveFavs = a=>{ try{localStorage.setItem(FAV_KEY,JSON.stringify(a));}catch{} };
+const isFav = id=>getFavs().includes(id);
+const getCmp = ()=>{ try{return JSON.parse(localStorage.getItem(CMP_KEY))||[];}catch{return[];} };
+const saveCmp = a=>{ try{localStorage.setItem(CMP_KEY,JSON.stringify(a));}catch{} };
+const inCmp = id=>getCmp().includes(id);
+
+function toggleFav(id){
+  let f=getFavs();
+  f=f.includes(id)?f.filter(x=>x!==id):[...f,id];
+  saveFavs(f);
+  document.querySelectorAll(`[data-fid="${id}"]`).forEach(b=>{
+    const on=f.includes(id);
+    b.classList.toggle("active",on);
+    b.textContent=on?"❤️":"🤍";
+  });
+  updateFavCount();
+}
+
+function updateFavCount(){
+  const n=getFavs().length;
+  document.querySelectorAll(".fav-count").forEach(el=>{
+    el.textContent=n||""; el.style.display=n?"flex":"none";
+  });
+}
+
+function toggleCmp(id){
+  let l=getCmp();
+  if(l.includes(id)){
+    l=l.filter(x=>x!==id);
+    toast("Produkt borttagen","info");
+  } else {
+    if(l.length>=MAX_CMP){toast(`Max ${MAX_CMP} produkter åt gången`,"warning");return false;}
+    l.push(id);
+    toast("Produkt tillagd i jämförelselistan","success");
+  }
+  saveCmp(l);
+  document.querySelectorAll(`[data-cid="${id}"]`).forEach(b=>{
+    b.classList.toggle("active",l.includes(id));
+    b.textContent=l.includes(id)?"✓ Jämförs":"+ Jämför";
+  });
+  updateCmpBar();
+  return l.includes(id);
+}
+
+function updateCmpBar(){
+  const l=getCmp(); const bar=document.getElementById("cmpBar");
+  if(!bar)return;
+  if(l.length===0){bar.classList.add("hidden");return;}
+  bar.classList.remove("hidden");
+  const prods=PRODUCTS.filter(p=>l.includes(p.id));
+  document.getElementById("cmpBarItems").innerHTML=prods.map(p=>`
+    <div class="cmp-item">
+      <span>${p.name.substring(0,20)}${p.name.length>20?"…":""}</span>
+      <button class="cmp-remove" onclick="toggleCmp(${p.id})">×</button>
+    </div>`).join("");
+  document.getElementById("cmpHint").textContent=l.length<MAX_CMP?`Lägg till ${MAX_CMP-l.length} till`:"";
+  document.getElementById("cmpNowBtn").disabled=l.length<2;
+}
+
+// ============================================================
+// SÖKNING
+// ============================================================
+let curQ="",curCat="",curSort="relevance";
+
+function doSearch(){
+  let res=[...PRODUCTS];
+  if(curQ){const q=curQ.toLowerCase();res=res.filter(p=>p.name.toLowerCase().includes(q)||p.desc.toLowerCase().includes(q)||p.cat.toLowerCase().includes(q));}
+  if(curCat)res=res.filter(p=>p.cat===curCat);
+  switch(curSort){
+    case"price-asc":res.sort((a,b)=>a.price-b.price);break;
+    case"price-desc":res.sort((a,b)=>b.price-a.price);break;
+    case"rating":res.sort((a,b)=>b.rating-a.rating);break;
+    case"popularity":res.sort((a,b)=>b.reviews-a.reviews);break;
+    default:if(curQ){const q=curQ.toLowerCase();res.sort((a,b)=>(b.name.toLowerCase().startsWith(q)?1:0)-(a.name.toLowerCase().startsWith(q)?1:0));}
+  }
+  renderResults(res);
+}
+
+function renderResults(res){
+  const rs=document.getElementById("resultsSection");
+  const ps=document.getElementById("popularSection");
+  const deals=document.getElementById("deals");
+  if(curQ===""&&curCat===""){
+    rs.classList.add("hidden");ps.classList.remove("hidden");deals.classList.remove("hidden");return;
+  }
+  ps.classList.add("hidden");deals.classList.add("hidden");rs.classList.remove("hidden");
+  document.getElementById("resCount").textContent=`${res.length} produkter`;
+  const c=document.getElementById("searchResults");c.innerHTML="";
+  if(res.length===0){c.innerHTML=`<div class="no-res"><div class="no-res-icon">🔍</div><h3>Inga produkter hittades</h3><p>Prova ett annat sökord eller kategori.</p><button class="btn btn-secondary" onclick="clearSearch()">Rensa sökning</button></div>`;return;}
+  res.forEach(p=>c.appendChild(makeCard(p)));
+}
+
+function clearSearch(){
+  curQ="";curCat="";curSort="relevance";
+  document.querySelectorAll(".search-input").forEach(i=>i.value="");
+  document.getElementById("sortSel").value="relevance";
+  document.querySelectorAll(".cat-card").forEach(c=>c.classList.remove("active"));
+  document.getElementById("resultsSection").classList.add("hidden");
+  document.getElementById("popularSection").classList.remove("hidden");
+  document.getElementById("deals").classList.remove("hidden");
+}
+
+function heroSearch(){const v=document.getElementById("heroSearch").value.trim();if(v){curQ=v;doSearch();document.getElementById("resultsSection").scrollIntoView({behavior:"smooth",block:"start"});}}
+function showAll(){curQ="";curCat="";doSearch();}
+function filterCat(cat){curCat=cat;curQ="";doSearch();window.scrollTo({top:0,behavior:"smooth"});}
+
+const debounce=(fn,d)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),d);}};
+
+// ============================================================
+// PRODUKTKORT
+// ============================================================
+function makeCard(p){
+  const el=document.createElement("div");
+  el.className="product-card";
+  const fav=isFav(p.id), cmp=inCmp(p.id);
+  el.innerHTML=`
+    <div class="card-img-wrap">
+      <img src="${p.image}" alt="${p.name}" class="card-img" loading="lazy">
+      ${p.disc?`<div class="disc-badge">-${p.disc}%</div>`:""}
+      <button class="fav-btn${fav?" active":""}" data-fid="${p.id}"
+        onclick="event.stopPropagation();toggleFav(${p.id})">${fav?"❤️":"🤍"}</button>
+    </div>
+    <div class="card-body">
+      <div class="card-cat">${catName(p.cat)}</div>
+      <h3 class="card-name">${p.name}</h3>
+      <div class="card-rating">
+        <span class="card-stars">${"★".repeat(Math.floor(p.rating))}${"☆".repeat(5-Math.floor(p.rating))}</span>
+        <span class="card-rnum">${p.rating}</span>
+        <span class="card-rcnt">(${p.reviews.toLocaleString("sv-SE")})</span>
+      </div>
+      <div class="card-price-row">
+        <div>
+          ${p.disc?`<span class="card-orig">${fp(Math.round(p.price/(1-p.disc/100)))}</span>`:""}
+          <span class="card-price-lbl">Från</span>
+          <span class="card-price">${fp(p.price)}</span>
+        </div>
+        <span class="card-stores-lbl">${p.stores.length} butiker</span>
+      </div>
+      <div class="card-actions">
+        <button class="btn btn-primary btn-sm" onclick="event.stopPropagation();openProduct(${p.id})">Jämför priser</button>
+        <button class="btn btn-outline btn-sm${cmp?" active":""}" data-cid="${p.id}"
+          onclick="event.stopPropagation();toggleCmp(${p.id})">${cmp?"✓ Jämförs":"+ Jämför"}</button>
+      </div>
+    </div>`;
+  el.addEventListener("click",e=>{if(!e.target.closest("button"))openProduct(p.id);});
+  return el;
+}
+
+// ============================================================
+// PRODUKTMODAL
+// ============================================================
+function openProduct(id){
+  const p=PRODUCTS.find(x=>x.id===id);if(!p)return;
+  const modal=document.getElementById("productModal");
+  const fav=isFav(p.id),cmp=inCmp(p.id);
+  const sv=[...p.stores].sort((a,b)=>totalP(a)-totalP(b));
+  const sav=savings(p);
+  const storesHtml=sv.map((s,i)=>`
+    <div class="store-row${i===0?" store-best":""}">
+      <div class="store-info">
+        <span class="store-logo">${s.i}</span>
+        <span class="store-name">${s.n}</span>
+        ${i===0?'<span class="best-badge">Bäst pris</span>':""}
+        ${!s.ok?'<span class="oos-badge">Slutsåld</span>':""}
+      </div>
+      <div class="store-pricing">
+        <div class="store-p">${fp(s.p)}</div>
+        ${s.s>0?`<div class="store-ship">+ ${fp(s.s)} frakt = <strong>${fp(totalP(s))}</strong></div>`:'<div class="store-ship free-ship">✓ Fri frakt</div>'}
+      </div>
+      <button class="btn btn-sm ${i===0?"btn-primary":"btn-outline"}"
+        onclick="toast('Vidarebefordrar till ${s.n} (demo)','info')">${s.ok?"Köp här":"Bevaka"}</button>
+    </div>`).join("");
+
+  const specsHtml=Object.entries(p.specs||{}).map(([k,v])=>`
+    <div class="spec-row"><span class="spec-k">${k}</span><span class="spec-v">${v}</span></div>`).join("");
+
+  const stars="★".repeat(Math.floor(p.rating))+"☆".repeat(5-Math.floor(p.rating));
+
+  modal.innerHTML=`
+    <div class="modal-backdrop" onclick="closeModal('productModal')"></div>
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeModal('productModal')">×</button>
+      <div class="modal-body">
+        <div class="modal-left">
+          <div class="modal-img-wrap">
+            <img src="${p.image}" alt="${p.name}" class="modal-img">
+            ${p.disc?`<div class="disc-badge" style="position:absolute;top:10px;left:10px;font-size:.8rem">-${p.disc}%</div>`:""}
+          </div>
+          <div class="modal-actions">
+            <button class="btn btn-fav${fav?" active":""}" data-fid="${p.id}" onclick="toggleFav(${p.id})">
+              <span data-fid="${p.id}">${fav?"❤️":"🤍"}</span> ${fav?"Sparad favorit":"Spara favorit"}
+            </button>
+            <button class="btn btn-outline${cmp?" active":""}" data-cid="${p.id}" onclick="toggleCmp(${p.id})">
+              ${cmp?"✓ Jämförs":"+ Jämför"}
+            </button>
+          </div>
+        </div>
+        <div class="modal-right">
+          <div class="modal-cat-tag">${catName(p.cat)}</div>
+          <h2 class="modal-name">${p.name}</h2>
+          <div class="modal-rating">
+            <div class="stars">${stars}</div>
+            <span class="rnum">${p.rating}</span>
+            <span class="rcnt">(${p.reviews.toLocaleString("sv-SE")} recensioner)</span>
+          </div>
+          <div class="price-hero">
+            <span class="price-lbl">Från</span>
+            <span class="price-val">${fp(p.price)}</span>
+            ${sav>0?`<span class="savings">💰 Spara upp till ${fp(sav)} genom att jämföra</span>`:""}
+          </div>
+          <p class="modal-desc">${p.desc}</p>
+          <div class="tabs">
+            <button class="tab-btn active" data-tab="stores">Priser (${p.stores.length} butiker)</button>
+            <button class="tab-btn" data-tab="specs">Specifikationer</button>
+            <button class="tab-btn" data-tab="hist">Prishistorik</button>
+          </div>
+          <div class="tab-pane" id="tab-stores">
+            <div class="stores-list">${storesHtml}</div>
+            <p class="demo-note">⚠️ Dessa priser är fiktiva demopriser.</p>
+          </div>
+          <div class="tab-pane hidden" id="tab-specs">
+            <div class="specs-grid">${specsHtml}</div>
+          </div>
+          <div class="tab-pane hidden" id="tab-hist">
+            <div class="chart-wrap"><canvas id="price-chart" height="220"></canvas></div>
+            <p class="demo-note">⚠️ Prishistoriken är fiktiv demodata.</p>
+          </div>
+        </div>
+      </div>
+    </div>`;
+
+  // Flikar
+  modal.querySelectorAll(".tab-btn").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      modal.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
+      modal.querySelectorAll(".tab-pane").forEach(c=>c.classList.add("hidden"));
+      btn.classList.add("active");
+      const pane=document.getElementById("tab-"+btn.dataset.tab);
+      if(pane){pane.classList.remove("hidden");if(btn.dataset.tab==="hist")setTimeout(()=>drawChart(p),50);}
+    });
+  });
+
+  modal.classList.remove("hidden");
+  document.body.classList.add("modal-open");
+}
+
+// ============================================================
+// PRISHISTORIK-DIAGRAM
+// ============================================================
+function drawChart(p){
+  const canvas=document.getElementById("price-chart");if(!canvas)return;
+  const ctx=canvas.getContext("2d");
+  const w=canvas.offsetWidth||460,h=220;
+  canvas.width=w;canvas.height=h;
+  const hist=p.hist,pad={t:18,r:16,b:38,l:68};
+  const cw=w-pad.l-pad.r,ch=h-pad.t-pad.b;
+  const minP=Math.min(...hist)*.95,maxP=Math.max(...hist)*1.05,range=maxP-minP;
+  ctx.clearRect(0,0,w,h);
+  // Rutnät
+  ctx.strokeStyle="#e5e7eb";ctx.lineWidth=1;
+  for(let i=0;i<=5;i++){
+    const y=pad.t+(ch/5)*i;
+    ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(pad.l+cw,y);ctx.stroke();
+    const price=maxP-(range/5)*i;
+    ctx.fillStyle="#9ca3af";ctx.font="10px system-ui";ctx.textAlign="right";
+    ctx.fillText(Math.round(price).toLocaleString("sv-SE")+" kr",pad.l-5,y+4);
+  }
+  // X-etiketter
+  ctx.textAlign="center";ctx.fillStyle="#9ca3af";ctx.font="10px system-ui";
+  hist.forEach((_,i)=>{
+    const x=pad.l+(cw/(hist.length-1))*i;
+    ctx.fillText(MONTHS[i]||"",x,h-pad.b+16);
+  });
+  // Gradient
+  const grad=ctx.createLinearGradient(0,pad.t,0,pad.t+ch);
+  grad.addColorStop(0,"rgba(78,204,163,.28)");grad.addColorStop(1,"rgba(78,204,163,0)");
+  ctx.beginPath();
+  hist.forEach((price,i)=>{
+    const x=pad.l+(cw/(hist.length-1))*i;
+    const y=pad.t+ch-((price-minP)/range)*ch;
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  });
+  ctx.lineTo(pad.l+cw,pad.t+ch);ctx.lineTo(pad.l,pad.t+ch);ctx.closePath();
+  ctx.fillStyle=grad;ctx.fill();
+  // Linje
+  ctx.beginPath();ctx.strokeStyle="#4ecca3";ctx.lineWidth=2.5;ctx.lineJoin="round";
+  hist.forEach((price,i)=>{
+    const x=pad.l+(cw/(hist.length-1))*i;
+    const y=pad.t+ch-((price-minP)/range)*ch;
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  });
+  ctx.stroke();
+  // Punkter
+  const minVal=Math.min(...hist);
+  hist.forEach((price,i)=>{
+    const x=pad.l+(cw/(hist.length-1))*i;
+    const y=pad.t+ch-((price-minP)/range)*ch;
+    const low=price===minVal;
+    ctx.beginPath();ctx.arc(x,y,low?6:3.5,0,Math.PI*2);
+    ctx.fillStyle=low?"#16a34a":"#4ecca3";ctx.strokeStyle="#fff";ctx.lineWidth=1.5;
+    ctx.fill();ctx.stroke();
+    if(low){ctx.fillStyle="#16a34a";ctx.font="bold 10px system-ui";ctx.textAlign="center";ctx.fillText("Lägst",x,y-11);}
+  });
+}
+
+// ============================================================
+// JÄMFÖRELSEMODAL
+// ============================================================
+function openCompare(){
+  const l=getCmp();if(l.length<2){toast("Välj minst 2 produkter","warning");return;}
+  const prods=PRODUCTS.filter(p=>l.includes(p.id));
+  const allKeys=new Set();prods.forEach(p=>Object.keys(p.specs||{}).forEach(k=>allKeys.add(k)));
+  document.getElementById("cmpCols").innerHTML=prods.map(p=>`
+    <div class="cmp-col">
+      <img src="${p.image}" alt="${p.name}" class="cmp-img">
+      <h3>${p.name}</h3>
+      <div class="cmp-price">${fp(p.price)}</div>
+      <div class="cmp-rating">⭐ ${p.rating} (${p.reviews.toLocaleString("sv-SE")})</div>
+      <button class="btn btn-primary btn-sm" onclick="closeModal('compareModal');openProduct(${p.id})">Visa detaljer</button>
+      <button class="btn btn-outline btn-sm" onclick="toggleCmp(${p.id})">Ta bort</button>
+    </div>`).join("");
+  document.getElementById("cmpTbody").innerHTML=[...allKeys].map(k=>`
+    <tr><th>${k}</th>${prods.map(p=>`<td>${p.specs&&p.specs[k]?p.specs[k]:'<span class="na">–</span>'}</td>`).join("")}</tr>`).join("");
+  document.getElementById("compareModal").classList.remove("hidden");
+  document.body.classList.add("modal-open");
+}
+
+// ============================================================
+// NAVIGERING
+// ============================================================
+function goHome(){
+  document.getElementById("favsPage").classList.add("hidden");
+  document.getElementById("homePage").classList.remove("hidden");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function goFavs(){
+  document.getElementById("homePage").classList.add("hidden");
+  document.getElementById("favsPage").classList.remove("hidden");
+  renderFavs();window.scrollTo({top:0,behavior:"smooth"});
+}
+function renderFavs(){
+  const ids=getFavs();const prods=PRODUCTS.filter(p=>ids.includes(p.id));
+  const c=document.getElementById("favsGrid");c.innerHTML="";
+  if(prods.length===0){c.innerHTML=`<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🤍</div><h2>Inga favoriter än</h2><p>Klicka på hjärtikonen på en produkt.</p><button class="btn btn-primary" onclick="goHome()">Utforska produkter</button></div>`;return;}
+  prods.forEach(p=>c.appendChild(makeCard(p)));
+}
+
+function closeModal(id){
+  document.getElementById(id).classList.add("hidden");
+  document.body.classList.remove("modal-open");
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function toast(msg,type="info"){
+  const w=document.getElementById("toast-wrap");if(!w)return;
+  const t=document.createElement("div");t.className=`toast toast-${type}`;t.textContent=msg;
+  w.appendChild(t);requestAnimationFrame(()=>t.classList.add("show"));
+  setTimeout(()=>{t.classList.remove("show");setTimeout(()=>t.remove(),300);},2800);
+}
+
+// ============================================================
+// RENDERING
+// ============================================================
+function renderHome(){
+  // Kategorier
+  const cg=document.getElementById("catGrid");cg.innerHTML="";
+  CATEGORIES.forEach(cat=>{
+    const count=PRODUCTS.filter(p=>p.cat===cat.id).length;
+    const el=document.createElement("div");el.className="cat-card";el.dataset.catid=cat.id;
+    el.innerHTML=`<div class="cat-icon">${cat.icon}</div><div class="cat-name">${cat.name}</div><div class="cat-count">${count} produkter</div>`;
+    el.addEventListener("click",()=>{
+      document.querySelectorAll(".cat-card").forEach(c=>c.classList.remove("active"));
+      el.classList.add("active");curCat=cat.id;curQ="";doSearch();
+      window.scrollTo({top:0,behavior:"smooth"});
+    });
+    cg.appendChild(el);
+  });
+  // Populära
+  const pg=document.getElementById("popularGrid");pg.innerHTML="";
+  PRODUCTS.filter(p=>p.popular).slice(0,8).forEach(p=>pg.appendChild(makeCard(p)));
+  // Erbjudanden
+  const dg=document.getElementById("dealsGrid");dg.innerHTML="";
+  PRODUCTS.filter(p=>p.disc).slice(0,4).forEach(p=>dg.appendChild(makeCard(p)));
+}
+
+// ============================================================
+// INIT
+// ============================================================
+document.addEventListener("DOMContentLoaded",()=>{
+  renderHome();
+  updateFavCount();
+  updateCmpBar();
+
+  // Sök-inputs
+  const dSearch=debounce(e=>{curQ=e.target.value.trim();if(curQ||curCat)doSearch();},220);
+  document.querySelectorAll(".search-input").forEach(inp=>{
+    inp.addEventListener("input",dSearch);
+    inp.addEventListener("keydown",e=>{if(e.key==="Enter"){curQ=inp.value.trim();if(curQ)doSearch();}});
+  });
+
+  // Sortering
+  document.getElementById("sortSel").addEventListener("change",e=>{curSort=e.target.value;doSearch();});
+
+  // Mobilmeny
+  const mb=document.getElementById("mobBtn"),mm=document.getElementById("mobMenu");
+  mb.addEventListener("click",()=>mm.classList.toggle("open"));
+  document.addEventListener("click",e=>{if(!mb.contains(e.target)&&!mm.contains(e.target))mm.classList.remove("open");});
+
+  // Escape
+  document.addEventListener("keydown",e=>{
+    if(e.key==="Escape"){
+      closeModal("productModal");closeModal("compareModal");
+    }
+  });
+
+  // Scroll-top
+  window.addEventListener("scroll",()=>{
+    const b=document.getElementById("scroll-top");
+    if(b)b.classList.toggle("vis",window.scrollY>400);
+  });
+});
+
+function closeMob(){document.getElementById("mobMenu").classList.remove("open");}
+</script>
+</body>
+</html>
